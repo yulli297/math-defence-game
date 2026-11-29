@@ -447,7 +447,7 @@ function drawMons() {
     const slowed = G.time < m.slowUntil || G.time < G.freezeUntil;
     if (slowed) { // 얼음: 몬스터 아래쪽 절반만 얼어 붙은 모습
       const left = Math.max(m.slowUntil, G.freezeUntil) - G.time, fa = Math.min(1, left * 3);
-      const fh = s * 0.55, fw = Math.max(m.w * 0.95, fh * 0.9);
+      const fh = s * 0.55, fw = Math.max(fh * 0.9, Math.min(m.w * 0.95, fh * 1.4));   // 옆으로 긴 몬스터도 얼음이 너무 늘어나지 않게
       if (IMG.fx_frozen) { ctx.save(); ctx.globalAlpha = 0.92 * fa; ctx.drawImage(IMG.fx_frozen, m.x - fw / 2, m.y - fh + s * 0.06, fw, fh); ctx.restore(); }
       else { ctx.fillStyle = `rgba(129,212,250,${0.35 * fa})`; ctx.beginPath(); ctx.ellipse(m.x, m.y - fh / 2, fw / 2, fh / 2, 0, 0, Math.PI * 2); ctx.fill(); }
     }

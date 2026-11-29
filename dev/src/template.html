@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>수학 성벽 디펜스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:'Jua','Malgun Gothic',sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#222}
+#cv{position:absolute;left:0;top:0;width:1280px;height:720px}
+.ov{position:absolute;inset:0;display:none}
+.ov.show{display:flex}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{background:#ffca28;color:#3e2723;font-size:26px;padding:12px 26px;border-radius:14px;box-shadow:0 5px 0 #c79100}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c79100}
+.btn.gray{background:#cfd8dc;box-shadow:0 5px 0 #90a4ae}
+.btn.red{background:#ef5350;color:#fff;box-shadow:0 5px 0 #b71c1c}
+.btn.green{background:#66bb6a;color:#fff;box-shadow:0 5px 0 #2e7d32}
+.btn:disabled{opacity:.45;pointer-events:none}
+
+/* 타이틀 */
+#title{flex-direction:column;align-items:center;justify-content:flex-start;background:rgba(10,20,40,.25)}
+#title h1{font-size:74px;color:#fff;margin:46px 0 4px;text-shadow:0 5px 0 #1a237e,0 0 24px #000}
+#title .sub{color:#fff8e1;font-size:26px;margin-bottom:26px;text-shadow:0 2px 4px #000}
+.sems{display:flex;gap:40px}
+.sem{background:rgba(255,255,255,.93);border-radius:20px;padding:18px 22px;width:470px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.sem h2{margin:0 0 12px;font-size:28px;color:#37474f;text-align:center}
+.unit{display:block;width:100%;margin:8px 0;font-size:23px;padding:11px;border-radius:12px;background:#e3f2fd;color:#0d47a1;box-shadow:0 4px 0 #90caf9;text-align:left}
+.unit:active{transform:translateY(2px);box-shadow:0 2px 0 #90caf9}
+
+/* 문제 화면 (수학 카드 대전과 같은 어두운 칠판 색) */
+#quiz{background:rgba(5,8,14,.78);align-items:stretch;justify-content:center;padding:16px;gap:14px}
+#quiz.lefty{flex-direction:row-reverse}
+.qpanel{width:740px;background:#1f1a14;border:3px solid #6b5326;border-radius:20px;padding:14px 20px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.6);color:#FBE3A6}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:23px;color:#FBE3A6}
+.qhead .prog{background:#F2B84B;color:#2a1d0a;padding:3px 14px;border-radius:20px}
+.qhead .qgold{color:#ffd740}
+.qlevel{display:inline-block;font-size:18px;padding:2px 12px;border-radius:12px;margin-top:6px;background:#2e4a2e;color:#b9f6ca}
+.qlevel.ch{background:#5a2e14;color:#ffcc80}
+.qbox{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:28px;line-height:1.5;padding:4px;min-height:0;overflow:hidden}
+.qbox b{color:#F2B84B}
+.qbox.hasfig{font-size:24px;justify-content:space-evenly}
+.qbox .expr{font-size:42px;margin-top:8px;color:#fff}
+.qbox .note{font-size:19px;color:#bcaaa4;white-space:nowrap}
+.figs{display:flex;gap:14px;align-items:flex-end;justify-content:center;min-height:0}
+.fig{text-align:center}
+.fig .cap{font-size:16px;color:#bcaaa4;margin-top:2px}
+.figs svg{height:auto;max-height:200px;max-width:340px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.qbox.many .figs svg{max-height:150px;max-width:220px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.82em;margin:0 .12em}
+.fr i{font-style:normal;padding:0 .18em}
+.fr i:first-child{border-bottom:2px solid currentColor}
+.otext{font-weight:700;color:#F2B84B;font-size:28px}
+.otext.sm{font-size:21px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.qopts.wide{grid-template-columns:1fr}
+.qopt{position:relative;min-height:66px;border:2px solid #6b5326;background:#2b241b;border-radius:12px;color:#FBE3A6;font-size:22px;padding:8px 12px 8px 42px;display:flex;align-items:center;justify-content:center;text-align:center}
+.qopts.wide .qopt{justify-content:flex-start;text-align:left;min-height:52px}
+.qopts.wide .otext.sm{white-space:normal}
+.qopt:active{background:#3d3222}
+.qopt .no{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#F2B84B;font-size:22px}
+.qopt svg{max-height:120px;max-width:280px;height:auto}
+.ansrow{display:flex;align-items:center;gap:10px;margin:6px 0 8px}
+.ans{flex:1;height:62px;border:3px solid #F2B84B;border-radius:14px;font-size:36px;display:flex;align-items:center;justify-content:center;background:#120e09;color:#fff}
+.ans .cur{display:inline-block;width:3px;height:34px;background:#F2B84B;margin-left:2px;animation:blink 1s infinite}
+.qunit{font-size:26px;color:#FBE3A6;min-width:0}
+@keyframes blink{50%{opacity:0}}
+.hint{font-size:16px;color:#bcaaa4;text-align:center;min-height:21px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.keys button{height:56px;font-size:28px;border-radius:12px;background:#3a3127;color:#FBE3A6;box-shadow:0 4px 0 #16110b}
+.keys button:active{transform:translateY(2px);box-shadow:0 2px 0 #16110b}
+.keys .ok{background:#43a047;color:#fff;box-shadow:0 4px 0 #1b5e20;grid-column:span 2}
+.keys .sm{font-size:19px}
+.fb{position:absolute;left:0;right:0;top:0;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(31,26,20,.96);border-radius:18px;font-size:40px;gap:14px;color:#FBE3A6}
+.fb.show{display:flex}
+.fb .good{color:#69f0ae;font-size:64px}
+.fb .bad{color:#ff8a80;font-size:56px}
+.fb .ansshow{font-size:34px;color:#fff}
+.fb .ansshow b{color:#F2B84B}
+.fb .mine{font-size:22px;color:#bcaaa4}
+.choice{display:flex;flex-direction:column;gap:22px;align-items:center;justify-content:center;flex:1}
+.choice .c{width:460px;font-size:32px;padding:22px;border-radius:18px}
+.choice .c small{display:block;font-size:20px;opacity:.85}
+.pad{width:480px;background:#263238;border-radius:20px;padding:12px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pad .tools{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.pad .tools span{color:#b0bec5;font-size:19px;flex:1;white-space:nowrap}
+.pad .tools button{font-size:17px;padding:7px 9px;white-space:nowrap;border-radius:10px;background:#455a64;color:#fff}
+.pad .tools button.on{background:#ffca28;color:#3e2723}
+.pad canvas{flex:1;width:100%;background:#2e3b33;border-radius:12px;touch-action:none}
+.pie-wrap{display:flex;align-items:center;gap:22px}
+.pie{width:140px;height:140px;border-radius:50%;border:3px solid #FBE3A6}
+.legend{font-size:21px;text-align:left;line-height:1.5}
+.legend .ttl{font-size:17px;color:#bcaaa4}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.grid-wrap{display:flex;flex-direction:column;align-items:center}
+.gcap{font-size:15px;color:#bcaaa4;line-height:1.3;margin-bottom:4px}
+.grid{border-collapse:collapse}
+.grid td{width:50px;height:50px;border:2px solid #F2B84B;font-size:27px;color:#fff}
+.grid td.on{background:rgba(242,184,75,.3)}
+.front{font-size:17px;color:#FBE3A6}
+
+/* 준비/전투 바 */
+#bar{left:0;right:auto;top:auto;bottom:14px;width:1000px;height:auto;align-items:center;justify-content:center;gap:16px;pointer-events:none}
+#bar>*{pointer-events:auto}
+#bar .msg{background:rgba(0,0,0,.6);color:#fff;font-size:24px;padding:10px 20px;border-radius:14px}
+#tmenu{position:absolute;display:none;width:330px;background:#fffdf5;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5}
+#tmenu.show{display:block}
+#tmenu h3{margin:0 0 8px;font-size:22px;color:#5d4037;text-align:center}
+.titem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;margin:6px 0;border-radius:12px;background:#eceff1;box-shadow:0 3px 0 #b0bec5;font-size:20px;color:#263238}
+.titem .ic{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:10px;flex:none}
+.titem .ic img{width:44px;height:44px;object-fit:contain}
+.titem .tx{flex:1;line-height:1.2}
+.titem .tx small{display:block;font-size:15px;color:#607d8b}
+.titem .cost{color:#e65100;white-space:nowrap}
+.titem:disabled{opacity:.45}
+.titem.sell{background:#ffebee;box-shadow:0 3px 0 #ef9a9a}
+
+/* 보스 등장 / 버프 / 끝 */
+#event,#buff,#end{background:rgba(0,0,0,.72);flex-direction:column;align-items:center;justify-content:center;color:#fff}
+#event .warn{font-size:40px;color:#ffeb3b;letter-spacing:4px;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08);color:#ff5252}}
+#event .bname{font-size:72px;margin:6px 0;text-shadow:0 4px 0 #b71c1c}
+#event .bimg{height:220px;margin:4px 0}
+#event p{font-size:26px;margin:6px 0 22px}
+#buff h2{font-size:44px;margin:0 0 6px}
+#buff .left{font-size:22px;color:#ffe082;margin-bottom:22px}
+.cards{display:flex;gap:28px}
+.card{width:250px;height:330px;border-radius:20px;background:linear-gradient(#fff8e1,#ffe082);color:#3e2723;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-shadow:0 8px 0 #c79100,0 10px 30px rgba(0,0,0,.5);font-size:28px;text-align:center;transition:transform .15s}
+.card:hover{transform:translateY(-8px)}
+.card .ci{font-size:84px;height:130px;display:flex;align-items:center}
+.card .ci img{width:130px;height:130px;object-fit:contain}
+.card small{font-size:19px;color:#6d4c41;margin-top:8px;line-height:1.35}
+#end h1{font-size:84px;margin:0 0 10px;text-shadow:0 5px 0 rgba(0,0,0,.4)}
+#end p{font-size:28px;margin:0 0 30px}
+#end .row{display:flex;gap:20px}
+#pickhint{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:none;background:#ffca28;color:#3e2723;font-size:26px;padding:10px 24px;border-radius:14px;box-shadow:0 5px 0 #c79100;z-index:4}
+#pickhint.show{display:block}
+#toast{position:absolute;top:110px;left:420px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;font-size:24px;padding:10px 22px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1280" height="720"></canvas>
+
+  <div id="title" class="ov show">
+    <h1>🏰 수학 성벽 디펜스</h1>
+    <div class="sub">단원을 고르고, 문제를 풀어 성을 지켜요!</div>
+    <div class="sems">
+      <div class="sem" id="sem1"><h2>6학년 1학기</h2></div>
+      <div class="sem" id="sem2"><h2>6학년 2학기</h2></div>
+    </div>
+  </div>
+
+  <div id="quiz" class="ov">
+    <div class="qpanel" style="position:relative">
+      <div class="qhead"><span class="prog" id="qprog">1 / 7</span><span id="qtitle">라운드 1 준비 문제</span><span class="qgold" id="qgold">💰 0</span></div>
+      <div id="qmain" style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <div style="text-align:center"><span class="qlevel" id="qlevel">기본 문제 · +10골드</span></div>
+        <div class="qbox" id="qbox"></div>
+        <div class="hint" id="qhint"></div>
+        <div class="qopts" id="qopts"></div>
+        <div id="qinput" style="flex-direction:column">
+          <div class="ansrow"><div class="ans" id="qans"></div><div class="qunit" id="qunit"></div></div>
+          <div class="keys" id="keys"></div>
+        </div>
+      </div>
+      <div class="choice" id="qchoice" style="display:none">
+        <div style="font-size:30px;color:#5d4037">어떤 문제에 도전할까요?</div>
+        <button class="btn green c" data-lv="basic">기본 문제<small>맞히면 +15골드</small></button>
+        <button class="btn red c" data-lv="challenge">도전 문제<small>맞히면 +30골드</small></button>
+      </div>
+      <div class="fb" id="qfb"></div>
+    </div>
+    <div class="pad">
+      <div class="tools"><span>✏️ 연습장</span>
+        <button id="pPen" class="on">펜</button><button id="pEr">지우개</button><button id="pUndo">되돌리기</button><button id="pClr">모두 지우기</button><button id="pLeft">왼손</button>
+      </div>
+      <canvas id="padcv" width="476" height="600"></canvas>
+    </div>
+  </div>
+
+  <div id="bar" class="ov"></div>
+  <div id="tmenu"></div>
+  <div id="pickhint">⬆ 무료로 강화할 타워를 누르세요</div>
+
+  <div id="event" class="ov">
+    <div class="warn" id="evwarn">⚠ 중간 보스 등장! ⚠</div>
+    <div class="bname" id="evname">오우거</div>
+    <div id="evimg"></div>
+    <p id="evdesc">문제를 맞히면 버프 카드를 얻어요!</p>
+    <button class="btn red" id="evgo">⚔ 도전하기</button>
+  </div>
+
+  <div id="buff" class="ov">
+    <h2>🎁 버프 카드를 골라요</h2>
+    <div class="left" id="bleft"></div>
+    <div class="cards" id="bcards"></div>
+  </div>
+
+  <div id="end" class="ov">
+    <h1 id="endt"></h1>
+    <p id="endp"></p>
+    <div class="row"><button class="btn" id="eAgain">다시 하기</button><button class="btn gray" id="eHome">단원 고르기</button></div>
+  </div>
+  <div id="toast"></div>
+</div>
+<script>
+/*UNITS*/
+/*QUESTIONS*/
+/*SIM*/
+/*UI*/
+</script>
+</body>
+</html>

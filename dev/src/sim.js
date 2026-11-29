@@ -19,11 +19,11 @@ const TOWERS = {
   gun:   { name: '총 타워',        short: '총',   icon: '🔫', color: '#8d99ae', desc: '한 마리씩 빠르게 쏴요',
            cost: [40, 40, 70],  dmg: [10, 18, 30], rate: [0.5, 0.42, 0.34], range: 740 },
   ice:   { name: '얼음 타워',      short: '얼음', icon: '❄️', color: '#4fc3f7', desc: '맞은 몬스터가 느려져요',
-           cost: [50, 50, 80],  dmg: [6, 10, 16],  rate: [1.0, 0.9, 0.8],  range: 640, slow: [0.35, 0.45, 0.55], slowTime: 2.2 },
+           cost: [50, 50, 80],  dmg: [4, 7, 11],  rate: [1.0, 0.9, 0.8],  range: 640, slow: [0.35, 0.45, 0.55], slowTime: 2.2 },
   fire:  { name: '불 타워',        short: '불',   icon: '🔥', color: '#ff7043', desc: '터지면서 주변까지 불태워요',
            cost: [70, 70, 110], dmg: [22, 38, 64], rate: [1.6, 1.5, 1.4],  range: 620, splash: [70, 85, 100] },
   laser: { name: '레이저 대포',    short: '레이저', icon: '🔆', color: '#9ccc65', desc: '한 줄로 꿰뚫어 여러 마리를 맞혀요',
-           cost: [90, 90, 140], dmg: [30, 55, 95], rate: [2.2, 2.0, 1.8],  range: 900, width: 26 },
+           cost: [100, 100, 150], dmg: [26, 48, 82], rate: [2.2, 2.0, 1.8],  range: 980, width: 34 },
 };
 const TOWER_ORDER = ['gun', 'ice', 'fire', 'laser'];
 

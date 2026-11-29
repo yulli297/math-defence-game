@@ -45,7 +45,7 @@ function mk(q, n, d = 1, kind, fig) {
   return { q, ans, kind, fig };
 }
 const calc = (expr, n, d, kind) => mk(`다음을 계산하세요.<div class="expr">${expr} = ?</div>`, n, d, kind);
-const PI_NOTE = '<span class="note">(원주율: 3.14)</span>';
+const PI_NOTE = '<span class="note">(원주율: 3.1)</span>';   // 원주율은 3.1만 써요
 
 const POLY = { 3: '삼각', 4: '사각', 5: '오각', 6: '육각', 7: '칠각', 8: '팔각', 9: '구각' };
 const REG = { 3: '정삼각형', 4: '정사각형', 5: '정오각형', 6: '정육각형' };
@@ -187,19 +187,19 @@ const QB = {
   // ---------- 2학기 5. 원의 넓이 ----------
   '2-5': {
     challenge: [
-      () => { const r = ri(2, 12); return mk(`반지름이 ${r} cm인 반원의 넓이는 몇 cm²인가요? ${PI_NOTE}`, r * r * 314, 200, 'dec'); },
-      () => { const r = ri(1, 10); return mk(`원주가 ${D(2 * r * 314, 2)} cm인 원의 넓이는 몇 cm²인가요? ${PI_NOTE}`, r * r * 314, 100, 'dec'); },
-      () => { const r = ri(4, 12), r2 = ri(1, r - 1); return mk(`반지름이 ${r} cm인 원의 넓이는 반지름이 ${r2} cm인 원의 넓이보다 몇 cm² 더 넓은가요? ${PI_NOTE}`, (r * r - r2 * r2) * 314, 100, 'dec'); },
-      () => { const r = ri(2, 10); return mk(`반지름이 ${r} cm인 반원의 둘레(곡선 부분과 지름을 합한 길이)는 몇 cm인가요? ${PI_NOTE}`, r * 314 + 200 * r, 100, 'dec'); },
+      () => { const r = ri(2, 12); return mk(`반지름이 ${r} cm인 반원의 넓이는 몇 cm²인가요? ${PI_NOTE}`, r * r * 310, 200, 'dec'); },
+      () => { const r = ri(1, 10); return mk(`원주가 ${D(2 * r * 310, 2)} cm인 원의 넓이는 몇 cm²인가요? ${PI_NOTE}`, r * r * 310, 100, 'dec'); },
+      () => { const r = ri(4, 12), r2 = ri(1, r - 1); return mk(`반지름이 ${r} cm인 원의 넓이는 반지름이 ${r2} cm인 원의 넓이보다 몇 cm² 더 넓은가요? ${PI_NOTE}`, (r * r - r2 * r2) * 310, 100, 'dec'); },
+      () => { const r = ri(2, 10); return mk(`반지름이 ${r} cm인 반원의 둘레(곡선 부분과 지름을 합한 길이)는 몇 cm인가요? ${PI_NOTE}`, r * 310 + 200 * r, 100, 'dec'); },
     ],
   },
   // ---------- 2학기 6. 원기둥, 원뿔, 구 ----------
   '2-6': {
     challenge: [
-      () => { const r = ri(2, 8), h = ri(3, 10); return mk(`밑면의 반지름이 ${r} cm, 높이가 ${h} cm인 원기둥의 옆면의 넓이는 몇 cm²인가요? ${PI_NOTE}`, r * h * 628, 100, 'dec'); },
-      () => { const r = ri(2, 6), h = ri(3, 10); return mk(`밑면의 반지름이 ${r} cm, 높이가 ${h} cm인 원기둥의 겉넓이는 몇 cm²인가요? ${PI_NOTE}`, (2 * r * r + 2 * r * h) * 314, 100, 'dec'); },
-      () => { const r = ri(2, 8), h = ri(3, 10); return mk(`옆면의 넓이가 ${D(r * h * 628, 2)} cm²이고 높이가 ${h} cm인 원기둥이 있어요. 밑면의 반지름은 몇 cm인가요? ${PI_NOTE}`, r); },
-      () => { const r = ri(2, 10); return mk(`밑면의 반지름이 ${r} cm인 원기둥의 한 밑면의 넓이는 몇 cm²인가요? ${PI_NOTE}`, r * r * 314, 100, 'dec'); },
+      () => { const r = ri(2, 8), h = ri(3, 10); return mk(`밑면의 반지름이 ${r} cm, 높이가 ${h} cm인 원기둥의 옆면의 넓이는 몇 cm²인가요? ${PI_NOTE}`, r * h * 620, 100, 'dec'); },
+      () => { const r = ri(2, 6), h = ri(3, 10); return mk(`밑면의 반지름이 ${r} cm, 높이가 ${h} cm인 원기둥의 겉넓이는 몇 cm²인가요? ${PI_NOTE}`, (2 * r * r + 2 * r * h) * 310, 100, 'dec'); },
+      () => { const r = ri(2, 8), h = ri(3, 10); return mk(`옆면의 넓이가 ${D(r * h * 620, 2)} cm²이고 높이가 ${h} cm인 원기둥이 있어요. 밑면의 반지름은 몇 cm인가요? ${PI_NOTE}`, r); },
+      () => { const r = ri(2, 10); return mk(`밑면의 반지름이 ${r} cm인 원기둥의 한 밑면의 넓이는 몇 cm²인가요? ${PI_NOTE}`, r * r * 310, 100, 'dec'); },
     ],
   },
 };

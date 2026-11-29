@@ -15,7 +15,7 @@ function toStage(e) { const r = stage.getBoundingClientRect(); return { x: (e.cl
 // 마젠타(#FF00FF) 배경은 자동으로 투명하게 바꿔요.
 const IMG = {}, IMGURL = {};
 const IMG_NAMES = ['bg_field', 'bg_boss', 'bg_title', 'wall', 'wall_damaged', 'icon_gold', 'icon_heart',
-  'shot_gun', 'shot_ice', 'shot_fire', 'fx_boom', 'fx_ice', 'fx_laser'];
+  'shot_gun', 'shot_ice', 'shot_fire', 'fx_boom', 'fx_ice', 'fx_laser', 'fx_frozen'];
 TOWER_ORDER.forEach(t => [1, 2, 3].forEach(l => IMG_NAMES.push(`tower_${t}_${l}`)));
 Object.values(MONS).forEach(m => IMG_NAMES.push(m.img));
 Object.values(BUFFS).forEach(b => IMG_NAMES.push(b.img));
@@ -445,7 +445,12 @@ function drawMons() {
     else { ctx.fillStyle = '#000'; ctx.font = `${s}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.translate(m.x + sx, m.y - bob); ctx.scale(-1, 1); ctx.fillText(b.emoji, 0, s * 0.12); }
     ctx.restore();
     const slowed = G.time < m.slowUntil || G.time < G.freezeUntil;
-    if (slowed) { ctx.fillStyle = 'rgba(129,212,250,.3)'; ctx.beginPath(); ctx.ellipse(m.x, m.y - s * 0.5, m.w * 0.5, s * 0.55, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (slowed) { // 얼음: 몬스터 아래쪽 절반만 얼어 붙은 모습
+      const left = Math.max(m.slowUntil, G.freezeUntil) - G.time, fa = Math.min(1, left * 3);
+      const fh = s * 0.55, fw = Math.max(m.w * 0.95, fh * 0.9);
+      if (IMG.fx_frozen) { ctx.save(); ctx.globalAlpha = 0.92 * fa; ctx.drawImage(IMG.fx_frozen, m.x - fw / 2, m.y - fh + s * 0.06, fw, fh); ctx.restore(); }
+      else { ctx.fillStyle = `rgba(129,212,250,${0.35 * fa})`; ctx.beginPath(); ctx.ellipse(m.x, m.y - fh / 2, fw / 2, fh / 2, 0, 0, Math.PI * 2); ctx.fill(); }
+    }
     if (!m.boss) {
       const bw = Math.max(36, m.w * 0.7), by = m.y - s - 12 - bob;
       ctx.fillStyle = '#000a'; ctx.fillRect(m.x - bw / 2 - 1, by - 1, bw + 2, 7);

@@ -68,6 +68,13 @@ button{font-family:inherit;cursor:pointer;border:none}
 .ans .cur{display:inline-block;width:3px;height:34px;background:#F2B84B;margin-left:2px;animation:blink 1s infinite}
 .qunit{font-size:26px;color:#FBE3A6;min-width:0}
 @keyframes blink{50%{opacity:0}}
+.qtip{display:none;background:#3b2f1a;border:2px solid #F2B84B;color:#ffe082;font-size:20px;line-height:1.4;padding:8px 14px;border-radius:12px;margin:4px 0 2px;text-align:left}
+.qtip.show{display:block}
+.qbox{justify-content:safe center}
+.qbox.tight{font-size:22px;line-height:1.4}
+.qbox.tight .figs svg{max-height:125px}
+.qbox.tight.many .figs svg{max-height:105px}
+.qopt.used{opacity:.35;pointer-events:none;text-decoration:line-through}
 .hint{font-size:16px;color:#bcaaa4;text-align:center;min-height:21px}
 .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .keys button{height:56px;font-size:28px;border-radius:12px;background:#3a3127;color:#FBE3A6;box-shadow:0 4px 0 #16110b}
@@ -81,6 +88,8 @@ button{font-family:inherit;cursor:pointer;border:none}
 .fb .ansshow{font-size:34px;color:#fff}
 .fb .ansshow b{color:#F2B84B}
 .fb .mine{font-size:22px;color:#bcaaa4}
+.fb .tip{font-size:24px;color:#ffe082;background:#3b2f1a;border:2px solid #F2B84B;border-radius:14px;padding:12px 18px;max-width:620px;line-height:1.45;text-align:center}
+.fb .retry{font-size:44px;color:#ffcc80}
 .choice{display:flex;flex-direction:column;gap:22px;align-items:center;justify-content:center;flex:1}
 .choice .c{width:460px;font-size:32px;padding:22px;border-radius:18px}
 .choice .c small{display:block;font-size:20px;opacity:.85}
@@ -160,6 +169,7 @@ button{font-family:inherit;cursor:pointer;border:none}
       <div id="qmain" style="flex:1;display:flex;flex-direction:column;min-height:0">
         <div style="text-align:center"><span class="qlevel" id="qlevel">기본 문제 · +10골드</span></div>
         <div class="qbox" id="qbox"></div>
+        <div class="qtip" id="qtip"></div>
         <div class="hint" id="qhint"></div>
         <div class="qopts" id="qopts"></div>
         <div id="qinput" style="flex-direction:column">
@@ -2601,7 +2611,7 @@ function genBasic(unit) {
     if (usedQ.has(key) && t < 11) continue;
     usedQ.add(key);
     const isInt = !p.options && !p.frac && Number.isInteger(p.answer !== undefined ? p.answer : p.answer100 / 100);
-    return { level: 'basic', html: p.text, figs: (p.figs || []).map(f => `<div class="fig">${f.svg}${f.cap ? `<div class="cap">${f.cap}</div>` : ''}</div>`),
+    return { level: 'basic', hint: (CARD_HINTS[unit] || {})[type] || DEFAULT_HINT, html: p.text, figs: (p.figs || []).map(f => `<div class="fig">${f.svg}${f.cap ? `<div class="cap">${f.cap}</div>` : ''}</div>`),
       options: p.options || null, kind: p.options ? 'opt' : p.frac ? 'frac' : isInt ? 'int' : 'dec', unit: p.unit || '',
       check: v => M.check(p, v), answerHtml: cardAnswerHtml(p),
       _ans: p.options ? String(p.answer) : p.frac ? __req('_common').fracKey(p.frac.n, p.frac.d).replace(/^(\d*)\|(\d*)\|(\d*)$/, (m, w, n, d) => n ? (w ? `${w} ${n}/${d}` : `${n}/${d}`) : w) : String(p.answer !== undefined ? p.answer : p.answer100 / 100) };
@@ -2616,7 +2626,7 @@ function genChallenge(unit) {
     const Q = list[i](), key = Q.q + (Q.fig || '');
     if (usedQ.has(key) && t < 29) continue;
     usedQ.add(key); lastCh = i;
-    return { level: 'challenge', html: fmtMath(Q.q), figs: Q.fig ? [`<div class="fig">${Q.fig}</div>`] : [], options: null, kind: Q.kind, unit: '',
+    return { level: 'challenge', hint: (CH_HINTS[unit] || [])[i] || DEFAULT_HINT, html: fmtMath(Q.q), figs: Q.fig ? [`<div class="fig">${Q.fig}</div>`] : [], options: null, kind: Q.kind, unit: '',
       check: v => Q.kind === 'frac' ? __req('_common').fracCheck({ frac: Q.ans }, v) : checkAns(Q, v), answerHtml: fmtMath(ansText(Q)),
       _ans: ansText(Q).replace(/\[(\d+) (\d+)\/(\d+)\]/, '$1 $2/$3').replace(/\[(\d+)\/(\d+)\]/, '$1/$2') };
   }
@@ -2647,6 +2657,150 @@ function fmtMath(s) {
     .replace(/\[(\d+) (\d+)\/(\d+)\]/g, '$1<span class="fr"><i>$2</i><i>$3</i></span>')
     .replace(/\[(\d+)\/(\d+)\]/g, '<span class="fr"><i>$1</i><i>$2</i></span>');
 }
+
+// ================= 힌트 =================
+// 처음 틀렸을 때 보여 주는 힌트예요. 정답은 알려 주지 않고 푸는 방법만 알려 줘요.
+// 기본 문제: 카드 대전 단원 파일의 문제 유형(TYPES) 이름별
+const CARD_HINTS = {
+  '1-1': {
+    natDiv: '(자연수) ÷ (자연수)의 몫은 나누어지는 수를 분자, 나누는 수를 분모로 해서 분수로 나타내요.',
+    fracDivMul: '분자가 나누는 수로 나누어떨어지면, 분자만 나누는 수로 나누면 돼요.',
+    fracDivNat: '(분수) ÷ (자연수)는 (분수) × 1/(자연수)로 바꿔서 계산해요. 마지막에 약분을 잊지 마세요.',
+    toMul: '÷ ■ 는 × 1/■ 와 같아요.',
+    mixedDiv: '대분수를 먼저 가분수로 바꾼 다음, × 1/(자연수)로 계산해요.',
+    compare: '각 식의 몫을 직접 구해서 비교해 보세요. 같은 분수를 나눌 때는 나누는 수가 클수록 몫이 작아요.',
+    word: '똑같이 나누는 문제는 (전체 양) ÷ (나누는 개수)로 식을 세워요. 대분수는 가분수로 바꾸세요.',
+  },
+  '1-2': {
+    identify: '각뿔은 밑면이 1개이고 옆면이 모두 삼각형이에요. 각기둥은 밑면이 2개이고 옆면이 직사각형이에요.',
+    name: '밑면의 모양을 먼저 보세요. 밑면이 ○각형이면 ○각기둥 또는 ○각뿔이에요.',
+    countPrism: '□각기둥에서 꼭짓점 = □ × 2, 면 = □ + 2, 모서리 = □ × 3 이에요.',
+    countPyramid: '□각뿔에서 꼭짓점 = □ + 1, 면 = □ + 1, 모서리 = □ × 2 예요.',
+    reverse: '각기둥의 꼭짓점 수는 밑면의 변의 수의 2배예요. 꼭짓점 수를 2로 나누어 보세요.',
+    facts: '각뿔은 밑면이 1개, 옆면은 모두 삼각형이고, 옆면이 모두 만나는 점이 각뿔의 꼭짓점이에요.',
+    net: '각기둥의 옆면 수는 밑면의 변의 수와 같아요.',
+  },
+  '1-3': {
+    useNat: '나누어지는 수가 1/10배가 되면 몫도 1/10배가 돼요. 소수점 위치를 옮겨 보세요.',
+    gt1: '자연수의 나눗셈처럼 계산하고, 몫의 소수점은 나누어지는 수의 소수점 바로 위에 찍어요.',
+    lt1: '나누어지는 수가 나누는 수보다 작으면 몫의 자연수 부분은 0이에요. 0을 쓰고 소수점을 찍은 다음 계산해요.',
+    zeroDown: '나누어떨어지지 않으면 나누어지는 수 끝에 0을 붙여서 계속 나누어요.',
+    zeroInQuot: '중간에 나눌 수 없는 자리가 나오면 몫에 0을 쓰고 다음 자리 수를 내려서 계산해요.',
+    natNat: '나누어떨어지지 않으면 나누어지는 수 뒤에 .0, .00을 붙여서 계속 나누어요.',
+    estimate: '나누어지는 수를 가까운 자연수로 어림해서 나누어 보세요. 몫이 대략 얼마인지 알면 소수점 위치가 보여요.',
+  },
+  '1-4': {
+    compare: '몇 배인지 알아볼 때는 나눗셈을 해요: (비교하는 양) ÷ (기준량)',
+    ratio: '"■에 대한 ▲의 비"는 ▲ : ■ 예요. "에 대한" 앞에 있는 기준량이 뒤에 와요.',
+    toFrac: '비 ▲ : ■ 의 비율은 ▲/■ 예요. 약분해서 기약분수로 나타내세요.',
+    toDec: '비율 = (비교하는 양) ÷ (기준량). "■에 대한 ▲의 비"에서 기준량은 ■예요.',
+    toPct: '백분율은 비율에 100을 곱하고 %를 붙여요.',
+    fromPct: '백분율을 100으로 나누면 소수가 돼요. 예: 35% → 0.35',
+    use: '기준량(전체)이 무엇인지 먼저 찾아요. (비교하는 양) ÷ (기준량) × 100',
+  },
+  '1-5': {
+    pictoRead: '큰 그림과 작은 그림이 각각 얼마를 나타내는지 먼저 확인하고, 개수를 세어 더해요.',
+    pictoCompare: '농장마다 양을 모두 구한 다음, 가장 많은 것에서 가장 적은 것을 빼요.',
+    tablePct: '(그 항목의 수) ÷ (전체 수) × 100 을 계산해요.',
+    band: '띠그래프에서 두 항목의 백분율을 찾아 큰 수에서 작은 수를 빼요.',
+    pie: '원그래프의 모든 항목을 더하면 100%예요. 100에서 나머지 항목들을 빼 보세요.',
+    kind: '꺾은선그래프는 시간에 따른 변화를, 띠그래프와 원그래프는 전체에 대한 비율을 나타내요.',
+    amount: '(새 띠그래프의 전체 길이) × (그 항목의 백분율) ÷ 100 을 계산해요.',
+  },
+  '1-6': {
+    cubes: '쌓기나무 1개가 1 cm³예요. 가로, 세로, 높이에 놓인 개수를 곱해 보세요.',
+    volCuboid: '직육면체의 부피 = 가로 × 세로 × 높이',
+    volCube: '정육면체의 부피 = 한 모서리 × 한 모서리 × 한 모서리',
+    unit: '1 m = 100 cm 이니까 1 m³ = 100 × 100 × 100 cm³예요.',
+    surfCuboid: '직육면체의 겉넓이 = (가로×세로 + 세로×높이 + 가로×높이) × 2',
+    surfCube: '정육면체의 겉넓이 = 한 면의 넓이 × 6',
+    reverse: '높이 = 부피 ÷ (가로 × 세로)',
+  },
+  '2-1': {
+    sameDen: '분모가 같으면 분자끼리 나누면 돼요: ▲/■ ÷ ●/■ = ▲ ÷ ●',
+    diffDen: '나누는 분수의 분자와 분모를 바꾸어 곱해요: ÷ ●/■ → × ■/●',
+    natByFrac: '(자연수) ÷ (분수)는 (자연수) × (분자와 분모를 바꾼 분수)로 계산해요.',
+    toMul: '÷ ●/■ 는 × ■/● 로 바꿀 수 있어요.',
+    mixedDiv: '대분수를 가분수로 바꾼 다음, 나누는 분수를 뒤집어 곱해요.',
+    compare: '각 식을 계산해서 비교해 보세요. 1보다 작은 수로 나누면 몫이 나누어지는 수보다 커져요.',
+    word: '세로 = 넓이 ÷ 가로. 나누는 분수를 뒤집어 곱해요.',
+  },
+  '2-2': {
+    calc: '나누는 수가 자연수가 되도록 두 수에 10이나 100을 똑같이 곱해서 계산해요.',
+    natural: '나누는 수가 자연수가 되도록 두 수에 똑같이 10(또는 100)을 곱해요. 자연수는 뒤에 0을 붙이면 돼요.',
+    shift: '나누어지는 수에 10을 곱했다면 나누는 수에도 똑같이 10을 곱해요.',
+    word: '(전체 양) ÷ (1 m²에 드는 양)을 계산해요.',
+    point: '나누는 수와 나누어지는 수가 각각 몇 배가 되었는지 보세요. 나누는 수가 1/100배가 되면 몫은 100배가 돼요.',
+    inverse: '□ = (나누어지는 수) ÷ (몫) 으로 구할 수 있어요.',
+    compare: '각 식을 직접 계산해서 비교해 보세요. 1보다 작은 수로 나누면 몫이 커져요.',
+  },
+  '2-3': {
+    topCount: '각 칸에 적힌 수를 모두 더하면 전체 개수예요.',
+    layerCount: '2층에 있는 쌓기나무 수는 숫자가 2 이상인 칸의 개수예요.',
+    isoCount: '1층, 2층, 3층… 층별로 개수를 세어 더해 보세요.',
+    topView: '위에서 보면 쌓기나무가 놓인 자리(1층 모양)만 보여요.',
+    frontView: '앞에서 보면 각 세로줄에서 가장 높은 층수만큼 보여요.',
+    layers: '층별 그림에 있는 쌓기나무 수를 모두 더해요.',
+    complete: '한 모서리에 2개씩 놓이는 정육면체는 2 × 2 × 2 = 8개가 필요해요. 지금 있는 개수를 빼 보세요.',
+  },
+  '2-4': {
+    parts: '비 ▲ : ■ 에서 ▲를 전항, ■를 후항이라고 해요.',
+    property: '비의 전항과 후항에 같은 수를 곱하거나 나누어도 비율은 같아요. 한쪽이 몇 배(몇 분의 1)가 되었는지 보세요.',
+    simplify: '전항과 후항을 두 수의 최대공약수로 나누어요.',
+    find: '비율이 같은 두 비를 = 로 나타낸 식이 비례식이에요. 양쪽 비의 비율을 구해 비교해 보세요.',
+    solve: '비례식에서 외항의 곱과 내항의 곱은 같아요.',
+    apply: '개수와 값으로 비례식을 세우고, 외항의 곱 = 내항의 곱을 이용해요.',
+    distribute: '전체를 (전항 + 후항)으로 나누어 1묶음을 구한 다음, 필요한 묶음 수를 곱해요.',
+  },
+  '2-5': {
+    pi: '원주율 = 원주 ÷ 지름. 반지름이 주어지면 지름은 반지름의 2배예요.',
+    circum: '원주 = 지름 × 원주율 = 반지름 × 2 × 원주율',
+    diameter: '지름 = 원주 ÷ 원주율',
+    estimate: '원 안의 정사각형은 두 대각선의 길이가 모두 지름이에요. 넓이 = 지름 × 지름 ÷ 2',
+    method: '원을 잘라 붙인 직사각형의 가로는 원주의 절반 = 반지름 × 원주율 이에요.',
+    area: '원의 넓이 = 반지름 × 반지름 × 원주율',
+    shapes: '전체 도형의 넓이에서 원(또는 원의 일부)의 넓이를 빼거나 더해서 구해요.',
+  },
+  '2-6': {
+    identify: '원뿔은 밑면이 원 1개이고 뾰족한 꼭짓점이 있어요. 원기둥은 밑면이 원 2개예요.',
+    cylParts: '그림에 표시된 길이가 반지름인지, 지름인지, 높이인지 먼저 확인하세요. 지름 = 반지름 × 2',
+    cylNet: '옆면의 가로 = 밑면의 둘레 = 반지름 × 2 × 원주율, 옆면의 세로 = 높이',
+    coneParts: '그림에 반지름이 표시되어 있다면 지름은 그 2배예요. 모선과 높이를 헷갈리지 마세요.',
+    sphere: '구의 반지름 = 지름 ÷ 2',
+    rotate: '돌리는 기준이 된 변이 원뿔의 높이가 되고, 다른 변이 밑면의 반지름이 돼요.',
+    compare: '평평한 면(밑면)이 원뿔은 1개, 원기둥은 2개, 구는 0개예요.',
+  },
+};
+// 도전 문제: questions.js의 challenge 목록과 같은 순서
+const CH_HINTS = {
+  '1-1': ['(전체 길이) ÷ (사람 수)를 계산해요.', '어떤 수 = (곱한 값) ÷ (곱한 수)', '세로 = 넓이 ÷ 가로. 대분수는 가분수로 바꿔요.',
+          '두 번 나누어요: 먼저 사람 수로, 다시 컵 수로. ÷ ▲ ÷ ■ = × 1/(▲ × ■)'],
+  '1-2': ['각기둥의 모서리 = 밑면 변의 수 × 3, 꼭짓점 = 밑면 변의 수 × 2. 먼저 밑면 변의 수를 구해요.',
+          '각뿔의 꼭짓점 = 밑면 변의 수 + 1, 모서리 = 밑면 변의 수 × 2. 먼저 밑면 변의 수를 구해요.',
+          '각기둥의 면 = 밑면 변의 수 + 2. 먼저 밑면 변의 수를 구해요.', '□각기둥의 꼭짓점은 □ × 2, □각뿔의 꼭짓점은 □ + 1이에요.',
+          '□각뿔: 면 □ + 1, 모서리 □ × 2, 꼭짓점 □ + 1'],
+  '1-3': ['(전체 양) ÷ (사람 수)', '먼저 어떤 수 = (곱한 값) ÷ (곱한 수)를 구하고, 그 수를 다시 나누어요.', '정다각형의 한 변 = 둘레 ÷ 변의 수',
+          '한 개의 무게 = 전체 무게 ÷ 개수'],
+  '1-4': ['할인한 가격 = 원래 가격 × (100 − 할인율) ÷ 100', '타율 = 안타 수 ÷ 타석 수', '진하기(%) = 소금 양 ÷ 소금물 양 × 100',
+          '먼저 안경을 쓴 학생 수(전체 × 백분율 ÷ 100)를 구해 전체에서 빼요.'],
+  '1-5': ['먼저 □%를 구하고(100에서 나머지를 빼요), 전체 × 백분율 ÷ 100 을 계산해요.', '전체 길이 × 백분율 ÷ 100',
+          '두 항목의 백분율 차를 구한 뒤, 전체 × (차) ÷ 100 을 계산해요.'],
+  '1-6': ['1 m³ = 1000000 cm³예요.', '높이 = 부피 ÷ (가로 × 세로)', '정육면체 한 면의 넓이 = 겉넓이 ÷ 6. 한 모서리를 구해서 부피를 계산해요.',
+          '정육면체의 부피 = 한 모서리 × 한 모서리 × 한 모서리'],
+  '2-1': ['(전체 양) ÷ (한 컵의 양). 나누는 분수를 뒤집어 곱해요.', '어떤 수 = (곱한 값) ÷ (곱한 분수)', '1시간에 가는 거리 = 거리 ÷ 걸린 시간',
+          '가로 = 넓이 ÷ 세로'],
+  '2-2': ['(전체 물) ÷ (한 병의 양)을 계산해서 몫의 자연수 부분만 구해요.', '먼저 몇 병을 채우는지 구하고, 전체 − (병 수 × 한 병의 양)을 계산해요.',
+          '잘못 곱한 결과를 그 수로 나누면 어떤 수가 나와요. 그다음 바르게 나누어요.', '가로 = 넓이 ÷ 세로'],
+  '2-3': ['앞에서 보면 각 세로줄에서 가장 높은 층수만큼 보여요. 세 줄의 값을 더해요.', '오른쪽에서 보면 각 가로줄에서 가장 높은 층수만큼 보여요. 세 줄의 값을 더해요.',
+          '각 칸에서 3층 이상인 부분만 세어요: (칸의 수 − 2), 2 이하인 칸은 0개예요.', '3 × 3 × 3 = 27개에서 지금 쌓은 개수를 빼요.'],
+  '2-4': ['1시간에 가는 거리를 먼저 구하거나, 시간과 거리로 비례식을 세워요.', '둘레 ÷ 2 = 가로 + 세로. 이것을 비로 나누어(비례배분) 가로를 구해요.',
+          '두 분수에 분모의 공배수를 곱해서 자연수의 비로 만들어요.', '먼저 비례배분으로 두 사람이 받은 돈을 각각 구한 다음 빼요.'],
+  '2-5': ['반원의 넓이 = 반지름 × 반지름 × 원주율 ÷ 2', '지름 = 원주 ÷ 원주율. 반지름을 구해서 넓이를 계산해요.', '두 원의 넓이를 각각 구해서 빼요.',
+          '반원의 둘레 = (지름 × 원주율 ÷ 2) + 지름'],
+  '2-6': ['옆면의 넓이 = 밑면의 둘레 × 높이 = 반지름 × 2 × 원주율 × 높이', '겉넓이 = 밑면의 넓이 × 2 + 옆면의 넓이',
+          '밑면의 둘레 = 옆면의 넓이 ÷ 높이, 반지름 = 둘레 ÷ 원주율 ÷ 2', '밑면의 넓이 = 반지름 × 반지름 × 원주율'],
+};
+const DEFAULT_HINT = '문제를 천천히 다시 읽고, 연습장에 식을 써 보세요.';
 
 // ================= 게임 규칙(전투) =================
 // 숫자를 바꾸면 밸런스가 바뀌어요.
@@ -3084,7 +3238,8 @@ function nextQ() {
 }
 function askQ(lv, gold) {
   const z = QZ, Q = genQuestion(UNIT, lv);
-  z.Q = Q; z.gold = gold; input = '';
+  z.Q = Q; z.gold = gold; z.tries = 0; input = '';
+  $('qtip').classList.remove('show'); $('qtip').textContent = '';
   $('qchoice').style.display = 'none'; $('qmain').style.display = 'flex';
   const lvEl = $('qlevel');
   lvEl.className = 'qlevel' + (lv === 'challenge' ? ' ch' : '');
@@ -3101,7 +3256,7 @@ function askQ(lv, gold) {
     Q.options.forEach((o, i) => {
       const bt = document.createElement('button'); bt.className = 'qopt';
       bt.innerHTML = `<span class="no">${'①②③④'[i]}</span>${o}`;
-      bt.onclick = () => { if ($('qfb').classList.contains('show')) return; input = String(i); submit(); };
+      bt.onclick = () => { if ($('qfb').classList.contains('show') || bt.classList.contains('used')) return; input = String(i); z.lastBtn = bt; submit(); };
       ob.appendChild(bt);
     });
   }
@@ -3111,19 +3266,37 @@ function askQ(lv, gold) {
     : Q.kind === 'dec' ? '소수는 점(.) 키를 써요 · 단위는 쓰지 않아도 돼요' : '숫자만 쓰면 돼요 · 단위는 쓰지 않아도 돼요';
   drawInput(); padClear(true);
 }
+// 기회는 2번: 처음 틀리면 힌트를 보여 주고 한 번 더, 두 번째도 틀리면 정답을 보여 줘요.
+// 두 번째에 맞히면 골드는 절반(올림)을 받아요. 보스 문제는 두 번째에 맞혀도 버프 카드를 받아요.
 function submit() {
   const z = QZ; if (!input.trim()) return;
   const Q = z.Q, ok = Q.check(input), fb = $('qfb');
   const next = () => { fb.classList.remove('show'); z.wrongNext = null; z.i++; nextQ(); };
   if (ok) {
-    z.correct++; if (z.gold) G.gold += z.gold;
-    fb.innerHTML = `<div class="good">⭕ 정답!</div><div>${z.gold ? `💰 +${z.gold}골드` : '🎁 버프 카드 획득!'}</div>`;
+    const g = z.gold ? (z.tries ? Math.ceil(z.gold / 2) : z.gold) : 0;
+    z.correct++; if (g) G.gold += g;
+    fb.innerHTML = `<div class="good">⭕ 정답!</div><div>${g ? `💰 +${g}골드` : '🎁 버프 카드 획득!'}</div>`;
     fb.classList.add('show'); setTimeout(next, 950);
-  } else {
-    const mine = Q.options ? Q.options[+input] : fmtMath(input.replace(/^(\d+) (\d+)\/(\d+)$/, '[$1 $2/$3]').replace(/^(\d+)\/(\d+)$/, '[$1/$2]'));
-    fb.innerHTML = `<div class="bad">❌ 아쉬워요</div><div class="ansshow">정답: <b>${Q.answerHtml}</b></div><div class="mine">내 답: ${mine}</div><button class="btn" id="fbNext">다음 ▶</button>`;
-    fb.classList.add('show'); z.wrongNext = next; $('fbNext').onclick = next;
+    return;
   }
+  if (z.tries === 0) {
+    z.tries = 1;
+    const retry = () => {
+      fb.classList.remove('show'); z.wrongNext = null; input = ''; drawInput();
+      if (z.lastBtn) { z.lastBtn.classList.add('used'); z.lastBtn = null; }
+      const t = $('qtip'); t.textContent = '💡 ' + Q.hint; t.classList.add('show');
+      $('qbox').classList.add('tight');
+      const lv = $('qlevel');
+      lv.textContent = z.boss ? '⚔ 보스 문제 · 두 번째 기회' : `두 번째 기회 · +${Math.ceil(z.gold / 2)}골드`;
+    };
+    fb.innerHTML = `<div class="retry">🤔 한 번 더 풀어 봐요!</div><div class="tip">💡 ${Q.hint}</div><button class="btn" id="fbNext">다시 풀기 ▶</button>`;
+    fb.classList.add('show'); z.wrongNext = retry; $('fbNext').onclick = retry;
+    return;
+  }
+  const mine = Q.options ? Q.options[+input] : fmtMath(input.replace(/^(\d+) (\d+)\/(\d+)$/, '[$1 $2/$3]').replace(/^(\d+)\/(\d+)$/, '[$1/$2]'));
+  z.lastBtn = null;
+  fb.innerHTML = `<div class="bad">❌ 아쉬워요</div><div class="ansshow">정답: <b>${Q.answerHtml}</b></div><div class="mine">내 답: ${mine}</div><button class="btn" id="fbNext">다음 ▶</button>`;
+  fb.classList.add('show'); z.wrongNext = next; $('fbNext').onclick = next;
 }
 
 // ---------- 연습장 ----------

@@ -68,6 +68,13 @@ button{font-family:inherit;cursor:pointer;border:none}
 .ans .cur{display:inline-block;width:3px;height:34px;background:#F2B84B;margin-left:2px;animation:blink 1s infinite}
 .qunit{font-size:26px;color:#FBE3A6;min-width:0}
 @keyframes blink{50%{opacity:0}}
+.qtip{display:none;background:#3b2f1a;border:2px solid #F2B84B;color:#ffe082;font-size:20px;line-height:1.4;padding:8px 14px;border-radius:12px;margin:4px 0 2px;text-align:left}
+.qtip.show{display:block}
+.qbox{justify-content:safe center}
+.qbox.tight{font-size:22px;line-height:1.4}
+.qbox.tight .figs svg{max-height:125px}
+.qbox.tight.many .figs svg{max-height:105px}
+.qopt.used{opacity:.35;pointer-events:none;text-decoration:line-through}
 .hint{font-size:16px;color:#bcaaa4;text-align:center;min-height:21px}
 .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .keys button{height:56px;font-size:28px;border-radius:12px;background:#3a3127;color:#FBE3A6;box-shadow:0 4px 0 #16110b}
@@ -81,6 +88,8 @@ button{font-family:inherit;cursor:pointer;border:none}
 .fb .ansshow{font-size:34px;color:#fff}
 .fb .ansshow b{color:#F2B84B}
 .fb .mine{font-size:22px;color:#bcaaa4}
+.fb .tip{font-size:24px;color:#ffe082;background:#3b2f1a;border:2px solid #F2B84B;border-radius:14px;padding:12px 18px;max-width:620px;line-height:1.45;text-align:center}
+.fb .retry{font-size:44px;color:#ffcc80}
 .choice{display:flex;flex-direction:column;gap:22px;align-items:center;justify-content:center;flex:1}
 .choice .c{width:460px;font-size:32px;padding:22px;border-radius:18px}
 .choice .c small{display:block;font-size:20px;opacity:.85}
@@ -160,6 +169,7 @@ button{font-family:inherit;cursor:pointer;border:none}
       <div id="qmain" style="flex:1;display:flex;flex-direction:column;min-height:0">
         <div style="text-align:center"><span class="qlevel" id="qlevel">기본 문제 · +10골드</span></div>
         <div class="qbox" id="qbox"></div>
+        <div class="qtip" id="qtip"></div>
         <div class="hint" id="qhint"></div>
         <div class="qopts" id="qopts"></div>
         <div id="qinput" style="flex-direction:column">
@@ -210,6 +220,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 <script>
 /*UNITS*/
 /*QUESTIONS*/
+/*HINTS*/
 /*SIM*/
 /*UI*/
 </script>

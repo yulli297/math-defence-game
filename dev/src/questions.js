@@ -228,7 +228,7 @@ function genBasic(unit) {
     if (usedQ.has(key) && t < 11) continue;
     usedQ.add(key);
     const isInt = !p.options && !p.frac && Number.isInteger(p.answer !== undefined ? p.answer : p.answer100 / 100);
-    return { level: 'basic', html: p.text, figs: (p.figs || []).map(f => `<div class="fig">${f.svg}${f.cap ? `<div class="cap">${f.cap}</div>` : ''}</div>`),
+    return { level: 'basic', hint: (CARD_HINTS[unit] || {})[type] || DEFAULT_HINT, html: p.text, figs: (p.figs || []).map(f => `<div class="fig">${f.svg}${f.cap ? `<div class="cap">${f.cap}</div>` : ''}</div>`),
       options: p.options || null, kind: p.options ? 'opt' : p.frac ? 'frac' : isInt ? 'int' : 'dec', unit: p.unit || '',
       check: v => M.check(p, v), answerHtml: cardAnswerHtml(p),
       _ans: p.options ? String(p.answer) : p.frac ? __req('_common').fracKey(p.frac.n, p.frac.d).replace(/^(\d*)\|(\d*)\|(\d*)$/, (m, w, n, d) => n ? (w ? `${w} ${n}/${d}` : `${n}/${d}`) : w) : String(p.answer !== undefined ? p.answer : p.answer100 / 100) };
@@ -243,7 +243,7 @@ function genChallenge(unit) {
     const Q = list[i](), key = Q.q + (Q.fig || '');
     if (usedQ.has(key) && t < 29) continue;
     usedQ.add(key); lastCh = i;
-    return { level: 'challenge', html: fmtMath(Q.q), figs: Q.fig ? [`<div class="fig">${Q.fig}</div>`] : [], options: null, kind: Q.kind, unit: '',
+    return { level: 'challenge', hint: (CH_HINTS[unit] || [])[i] || DEFAULT_HINT, html: fmtMath(Q.q), figs: Q.fig ? [`<div class="fig">${Q.fig}</div>`] : [], options: null, kind: Q.kind, unit: '',
       check: v => Q.kind === 'frac' ? __req('_common').fracCheck({ frac: Q.ans }, v) : checkAns(Q, v), answerHtml: fmtMath(ansText(Q)),
       _ans: ansText(Q).replace(/\[(\d+) (\d+)\/(\d+)\]/, '$1 $2/$3').replace(/\[(\d+)\/(\d+)\]/, '$1/$2') };
   }

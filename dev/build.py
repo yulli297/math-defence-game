@@ -14,6 +14,6 @@ function __req(name) {
 for m in mods:
     units+=f"__def('{m}', function (module, exports, require) {{\n"+open(f'dev/src/units/{m}.js',encoding='utf8').read()+"\n});\n"
 t=t.replace('/*UNITS*/',units)
-for k,f in [('QUESTIONS','questions.js'),('SIM','sim.js'),('UI','ui.js')]:
+for k,f in [('QUESTIONS','questions.js'),('HINTS','hints.js'),('SIM','sim.js'),('UI','ui.js')]:
     t=t.replace(f'/*{k}*/',open('dev/src/'+f,encoding='utf8').read())
 open('index.html','w',encoding='utf8').write(t)

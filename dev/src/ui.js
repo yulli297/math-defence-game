@@ -200,7 +200,8 @@ function nextQ() {
 }
 function askQ(lv, gold) {
   const z = QZ, Q = genQuestion(UNIT, lv);
-  z.Q = Q; z.gold = gold; input = '';
+  z.Q = Q; z.gold = gold; z.tries = 0; input = '';
+  $('qtip').classList.remove('show'); $('qtip').textContent = '';
   $('qchoice').style.display = 'none'; $('qmain').style.display = 'flex';
   const lvEl = $('qlevel');
   lvEl.className = 'qlevel' + (lv === 'challenge' ? ' ch' : '');
@@ -217,7 +218,7 @@ function askQ(lv, gold) {
     Q.options.forEach((o, i) => {
       const bt = document.createElement('button'); bt.className = 'qopt';
       bt.innerHTML = `<span class="no">${'①②③④'[i]}</span>${o}`;
-      bt.onclick = () => { if ($('qfb').classList.contains('show')) return; input = String(i); submit(); };
+      bt.onclick = () => { if ($('qfb').classList.contains('show') || bt.classList.contains('used')) return; input = String(i); z.lastBtn = bt; submit(); };
       ob.appendChild(bt);
     });
   }
@@ -227,19 +228,37 @@ function askQ(lv, gold) {
     : Q.kind === 'dec' ? '소수는 점(.) 키를 써요 · 단위는 쓰지 않아도 돼요' : '숫자만 쓰면 돼요 · 단위는 쓰지 않아도 돼요';
   drawInput(); padClear(true);
 }
+// 기회는 2번: 처음 틀리면 힌트를 보여 주고 한 번 더, 두 번째도 틀리면 정답을 보여 줘요.
+// 두 번째에 맞히면 골드는 절반(올림)을 받아요. 보스 문제는 두 번째에 맞혀도 버프 카드를 받아요.
 function submit() {
   const z = QZ; if (!input.trim()) return;
   const Q = z.Q, ok = Q.check(input), fb = $('qfb');
   const next = () => { fb.classList.remove('show'); z.wrongNext = null; z.i++; nextQ(); };
   if (ok) {
-    z.correct++; if (z.gold) G.gold += z.gold;
-    fb.innerHTML = `<div class="good">⭕ 정답!</div><div>${z.gold ? `💰 +${z.gold}골드` : '🎁 버프 카드 획득!'}</div>`;
+    const g = z.gold ? (z.tries ? Math.ceil(z.gold / 2) : z.gold) : 0;
+    z.correct++; if (g) G.gold += g;
+    fb.innerHTML = `<div class="good">⭕ 정답!</div><div>${g ? `💰 +${g}골드` : '🎁 버프 카드 획득!'}</div>`;
     fb.classList.add('show'); setTimeout(next, 950);
-  } else {
-    const mine = Q.options ? Q.options[+input] : fmtMath(input.replace(/^(\d+) (\d+)\/(\d+)$/, '[$1 $2/$3]').replace(/^(\d+)\/(\d+)$/, '[$1/$2]'));
-    fb.innerHTML = `<div class="bad">❌ 아쉬워요</div><div class="ansshow">정답: <b>${Q.answerHtml}</b></div><div class="mine">내 답: ${mine}</div><button class="btn" id="fbNext">다음 ▶</button>`;
-    fb.classList.add('show'); z.wrongNext = next; $('fbNext').onclick = next;
+    return;
   }
+  if (z.tries === 0) {
+    z.tries = 1;
+    const retry = () => {
+      fb.classList.remove('show'); z.wrongNext = null; input = ''; drawInput();
+      if (z.lastBtn) { z.lastBtn.classList.add('used'); z.lastBtn = null; }
+      const t = $('qtip'); t.textContent = '💡 ' + Q.hint; t.classList.add('show');
+      $('qbox').classList.add('tight');
+      const lv = $('qlevel');
+      lv.textContent = z.boss ? '⚔ 보스 문제 · 두 번째 기회' : `두 번째 기회 · +${Math.ceil(z.gold / 2)}골드`;
+    };
+    fb.innerHTML = `<div class="retry">🤔 한 번 더 풀어 봐요!</div><div class="tip">💡 ${Q.hint}</div><button class="btn" id="fbNext">다시 풀기 ▶</button>`;
+    fb.classList.add('show'); z.wrongNext = retry; $('fbNext').onclick = retry;
+    return;
+  }
+  const mine = Q.options ? Q.options[+input] : fmtMath(input.replace(/^(\d+) (\d+)\/(\d+)$/, '[$1 $2/$3]').replace(/^(\d+)\/(\d+)$/, '[$1/$2]'));
+  z.lastBtn = null;
+  fb.innerHTML = `<div class="bad">❌ 아쉬워요</div><div class="ansshow">정답: <b>${Q.answerHtml}</b></div><div class="mine">내 답: ${mine}</div><button class="btn" id="fbNext">다음 ▶</button>`;
+  fb.classList.add('show'); z.wrongNext = next; $('fbNext').onclick = next;
 }
 
 // ---------- 연습장 ----------

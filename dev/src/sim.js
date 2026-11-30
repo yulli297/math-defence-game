@@ -23,7 +23,7 @@ const TOWERS = {
   fire:  { name: '불 타워',        short: '불',   icon: '🔥', color: '#ff7043', desc: '터지면서 주변까지 불태워요',
            cost: [70, 70, 110], dmg: [22, 38, 64], rate: [1.6, 1.5, 1.4],  range: 620, splash: [70, 85, 100] },
   laser: { name: '레이저 대포',    short: '레이저', icon: '🔆', color: '#9ccc65', desc: '한 줄로 꿰뚫어 여러 마리를 맞혀요',
-           cost: [100, 100, 150], dmg: [26, 48, 82], rate: [2.2, 2.0, 1.8],  range: 980, width: 34 },
+           cost: [140, 120, 180], dmg: [17, 31, 52], rate: [2.2, 2.0, 1.8],  range: 640, width: 34 },
 };
 const TOWER_ORDER = ['gun', 'ice', 'fire', 'laser'];
 
